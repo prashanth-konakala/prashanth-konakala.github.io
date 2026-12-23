@@ -207,3 +207,11 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .card.cert h3{margin:10px 0 0;font-size:14px;line-height:1.375;font-weight:700;color:var(--text)}
 .cert-meta{margin:6px 0 0;display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px}
 .cert-meta .ic{width:12px;height:12px}
+
+.devops-section .flow{margin-top:20px;border:1px solid var(--accent);border-radius:14px;padding:20px}
+.devops-section .flow>h3{font-size:18px;line-height:28px}
+.devops-section .grid{margin-top:16px;gap:16px}
+@media(min-width:768px){.devops-section .grid{grid-template-columns:repeat(2,1fr)!important}}
+.devops-section .card{display:flex;flex-direction:column;padding:20px;border-radius:14px}
+.devops-section .card h3{font-size:18px;line-height:1.375;color:var(--text)}
+.devops-section .card ul{flex:1}
