@@ -175,3 +175,12 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 
 .skills-section svg.ic{display:inline-block;flex:0 0 auto}
 .skills-section .chip{display:inline-flex;align-items:center}
+
+.exp{display:block}
+.exp-left{display:flex;align-items:flex-start;gap:12px}
+.exp h3{font-size:16px;font-weight:700;color:var(--text);margin:0}
+.exp .org{font-weight:400;margin-top:4px!important}
+.exp .date{margin-top:4px!important}
+.exp ul{margin-top:12px;padding-left:20px;font-size:14px;line-height:1.625;color:var(--dim)}
+.exp li{margin-bottom:6px}
+@media(min-width:768px){.exp{display:flex;gap:32px}.exp-left{flex:0 0 256px;width:256px}.exp ul{flex:1;margin-top:0}}
