@@ -94,3 +94,9 @@ ol.steps p{color:var(--dim);margin:4px 0}
 .checklist li{margin:8px 0;color:var(--dim)}
 .contact-card{border-color:var(--accent)}
 .mono-dim{font-family:'JetBrains Mono',monospace;font-size:.8rem}
+.meta,.meta .ic{color:var(--cyan)!important;font-weight:700}
+.stackline{color:var(--cyan)!important}
+.card p.org,.org{color:var(--cyan)!important;font-weight:700}
+.chip{color:var(--text)}
+.chip .ic{color:var(--accent)}
+.cat{color:var(--cyan)!important}
