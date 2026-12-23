@@ -172,3 +172,6 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .skills-section .chips{margin-top:12px;gap:6px}
 .skills-section .chip{background:var(--surface2);border:0;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:500;color:var(--text);gap:6px}
 .skills-section .chip .ic{width:13px;height:13px;color:var(--accent)}
+
+.skills-section svg.ic{display:inline-block;flex:0 0 auto}
+.skills-section .chip{display:inline-flex;align-items:center}
