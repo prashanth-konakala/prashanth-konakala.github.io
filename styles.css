@@ -222,3 +222,10 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .about-section .card,.skills-section .card{padding:20px;border-radius:14px}
 .experience-section .stack{display:flex;flex-direction:column;gap:16px;margin-top:20px}
 .experience-section .card.exp{padding:20px;border-radius:14px}
+
+.sec-head{display:block!important}
+.sec-head>.tile{display:inline-flex;vertical-align:middle;margin-right:10px}
+.sec-head>div{display:contents}
+.sec-head .kicker{display:inline-block;vertical-align:middle}
+.sec-head h2{display:block;margin:4px 0 0}
+.sec-head .subtitle{display:block;margin:8px 0 0;max-width:672px}
