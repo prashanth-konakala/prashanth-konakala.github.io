@@ -188,3 +188,9 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .exp>.exp-left{display:flex!important;grid-template-columns:none!important}
 .exp-left>.tile{flex:0 0 36px}
 .exp-left>div{flex:0 1 auto;min-width:0;display:block}
+
+.exp-left{gap:12px!important}
+.exp-left .tile{margin:0!important}
+.exp h3{line-height:1.3!important}
+.exp .org{line-height:1.35;margin-top:2px!important;margin-bottom:0!important}
+.exp .date{line-height:1.35;margin-top:2px!important}
