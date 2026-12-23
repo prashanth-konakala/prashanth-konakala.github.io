@@ -163,3 +163,12 @@ img,svg{max-width:100%}
 .grid>*,.grid2>*,.hero>*,.contact-grid>*,.metric-grid>*{min-width:0}
 body{overflow-x:hidden}
 p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
+
+.skills-section .grid{margin-top:20px;gap:16px}
+.skills-section .card{padding:20px;border-radius:14px}
+.skills-section .card h3{font-family:'JetBrains Mono',monospace;font-size:14px;line-height:20px;font-weight:700;color:var(--cyan)!important;display:flex;align-items:center;gap:10px}
+.skills-section .tile{width:36px;height:36px;border-radius:8px;background:var(--surface2);color:var(--cyan)}
+.skills-section .tile .ic{width:18px;height:18px;color:var(--cyan)}
+.skills-section .chips{margin-top:12px;gap:6px}
+.skills-section .chip{background:var(--surface2);border:0;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:500;color:var(--text);gap:6px}
+.skills-section .chip .ic{width:13px;height:13px;color:var(--accent)}
