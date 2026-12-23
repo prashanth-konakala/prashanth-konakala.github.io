@@ -159,7 +159,7 @@ details.expand summary::-webkit-details-marker{display:none}
 .rich h4{font-size:16px;font-weight:700;margin:18px 0 6px;border-top:1px solid var(--border);padding-top:14px}
 .rich h4:first-child{border-top:0;padding-top:0;margin-top:0}
 .rich p,.rich li{font-size:14px;color:var(--dim);line-height:1.65}
-.rich ul{padding-left:20px}
+.rich ul,.rich ol{padding-left:20px}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .filter button{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:6px 16px;font-family:Sora,sans-serif;font-size:14px;font-weight:600;cursor:pointer}
 .filter button.active{background:var(--accent);color:#ffffff;border-color:var(--accent)}
@@ -1610,6 +1610,19 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li>Cost discipline built in: right-sized tasks, autoscaling down when quiet, and per-service cost visibility.</li>
 <li>This platform work underpins the portfolio’s wider results: 50% faster deployments and 20% lower cloud costs.</li>
 </ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Fargate by default, EC2 by exception:</b> removing host patching for most services was worth more than the control EC2 gives; EC2 stayed for workloads with specific placement or steady-cost reasons.</li>
+<li><b>Modules over copy-paste:</b> network, cluster, service and task-definition modules meant a new service was a reviewed change, not a week of console work.</li>
+<li><b>Health checks must test the app:</b> shallow port checks passed broken services; deeper checks made blue-green promotion trustworthy.</li>
+<li><b>Lesson:</b> platform defaults decide behaviour. Safe defaults (least-privilege IAM, tagging, log retention) prevented more incidents than any review checklist.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Walk through one service launch end to end: Bitbucket → Jenkins/Jules CI → ECR image → Terraform-provisioned ECS → Spinnaker blue-green.</li>
+<li>Explain the Fargate vs EC2 trade-off with cost and operations, not fashion.</li>
+<li>Connect results honestly: this platform pattern sits behind 50% faster deployments and 25% fewer rollbacks.</li>
+</ul>
 <h4>Skills this demonstrates</h4>
 <p>Infrastructure as code, container platforms, AWS architecture, safe release engineering, autoscaling, observability, and FinOps (cloud cost management).</p>
 <h4>Learn more / try it</h4>
@@ -1648,6 +1661,19 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li>Faster, calmer incident response because failover is rehearsed, not improvised.</li>
 <li>Reliability managed with explicit targets and error budgets, so risk decisions are visible to the business.</li>
 </ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Failover is a decision, not a hope:</b> define in advance what triggers a region switch, who can call it, and how data consistency is protected during it.</li>
+<li><b>Test the backup shop:</b> an untested DR plan is a document, not a capability. Game-days and rehearsed switchovers found the gaps before customers did.</li>
+<li><b>Data is the hard part:</b> stateless services move easily; replication lag, write conflicts and DNS/traffic steering decide whether failover is clean.</li>
+<li><b>Lesson:</b> 99.99% is bought with architecture plus operations — SLOs, burn-rate alerts and rehearsed response, not with a second region alone.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Explain RTO/RPO in plain words and how the design balances them against cost.</li>
+<li>Describe a failover rehearsal: what broke, what changed afterwards.</li>
+<li>Tie it to the error budget: how multi-region design protects the roughly 4 minutes 19 seconds a 99.99% monthly budget allows.</li>
+</ul>
 <h4>Skills this demonstrates</h4>
 <p>Site Reliability Engineering (SRE), disaster recovery, AWS architecture, infrastructure as code, incident management, and SLO/error-budget practice.</p>
 <h4>Learn more / try it</h4>
@@ -1683,6 +1709,19 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li><b>50% faster deployments</b> and <b>40% higher deployment efficiency</b>.</li>
 <li><b>25% fewer rollback incidents</b> and <b>20% fewer release incidents</b>.</li>
 <li>Smaller, more frequent, lower-risk changes reaching customers sooner.</li>
+</ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Metric-gated promotion:</b> green earns traffic by beating blue on errors and latency in Splunk/Dynatrace/Datadog, not by surviving a timer.</li>
+<li><b>Database compatibility first:</b> expand-then-contract schema changes keep both versions working during the switch, so rollback stays possible.</li>
+<li><b>Rollback rehearsed, not assumed:</b> timing the switch back regularly kept it a boring operation instead of a panic.</li>
+<li><b>Lesson:</b> smaller, frequent releases beat big-bang ones — blue-green made small releases cheap enough to be the default.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Compare blue-green, canary and rolling with honest trade-offs and when you chose each.</li>
+<li>Explain automated canary analysis: baseline vs canary signals and thresholds.</li>
+<li>Use the numbers: 50% faster deployments, 25% fewer rollback incidents, 20% fewer release incidents.</li>
 </ul>
 <h4>Skills this demonstrates</h4>
 <p>Release engineering, CI/CD pipeline design, progressive delivery, automated verification, and using observability data to make release decisions.</p>
@@ -1723,6 +1762,20 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 </ul>
 <h4>Now: OpenTelemetry</h4>
 <p>I have now started working with <b>OpenTelemetry</b>, the vendor-neutral standard for collecting traces, metrics and logs, so services are instrumented once in a standard format and the signals feed Dynatrace/Splunk/Datadog views, alongside Apica synthetic checks. This is current, growing experience — not long-standing expertise.</p>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Baselines over static thresholds:</b> alerting on "unusual for this time" cut noise far better than fixed limits that fired every peak.</li>
+<li><b>Correlation into one incident:</b> grouping related alarms with a probable cause is where MTTR actually fell — 30% lower.</li>
+<li><b>Guarded automation only:</b> automated remediation limited to known, safe, reversible actions with audit trails and human override.</li>
+<li><b>Lesson:</b> trust is the product. Alert precision matters as much as detection speed; a page engineers ignore is worse than no page.</li>
+<li><b>Now:</b> extending instrumentation with OpenTelemetry so telemetry is collected once, vendor-neutrally, and feeds the same Dynatrace/Splunk/Datadog views.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Describe golden signals per service and how dashboards answer "where, why, who is affected".</li>
+<li>Give one incident where correlation/baselining shortened diagnosis, with before/after MTTR.</li>
+<li>Explain where AIOps stops: anomaly is a question, not a diagnosis; humans judge exceptions.</li>
+</ul>
 <h4>Skills this demonstrates</h4>
 <p>Observability design, AIOps practices (anomaly detection, event correlation, automated remediation), incident management, and dashboard/alert design that respects on-call engineers.</p>
 <h4>Learn more / try it</h4>
@@ -1783,6 +1836,19 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li>Bottlenecks found in testing instead of during real peak traffic, with a clear picture of safe capacity and headroom for planning.</li>
 <li>Recognised with a <b>Performance Champion</b> award.</li>
 </ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Three tests, three questions:</b> load = normal busy day, stress = breaking point and grace under failure, capacity = infrastructure needed for growth and its cost. Mixing them up gives answers to questions nobody asked.</li>
+<li><b>Realistic data and journeys:</b> tests modelled on real user paths with production-like data volumes; synthetic single-endpoint hammering hides the real bottleneck.</li>
+<li><b>Watch the whole system during tests:</b> app, database, queues and downstream services in Dynatrace/Splunk/Datadog — the bottleneck is rarely where you first look.</li>
+<li><b>Lesson:</b> performance is a budget, like error budget: agree latency/throughput targets first, then tune until evidence says you meet them. Result: 30% higher throughput and Performance Champion recognition.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Walk through one bottleneck found by JMeter/BlazeMeter testing and the fix it led to.</li>
+<li>Explain how capacity results fed autoscaling limits and FinOps rightsizing.</li>
+<li>Describe how stress-test failure behaviour (queues, shedding, recovery) was verified, not just peak numbers.</li>
+</ul>
 <h4>Skills this demonstrates</h4>
 <p>Load, stress and capacity testing with JMeter and BlazeMeter, workload modelling, bottleneck analysis, application and database tuning, event-system performance, and evidence-based capacity planning that links performance to cost.</p>
 <h4>Learn more / try it</h4>
@@ -1819,6 +1885,19 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li>Clear ownership: teams can see and manage their own spend.</li>
 <li>Savings achieved without trading away uptime or performance.</li>
 <li>Backed by the <b>FinOps Certified Practitioner</b> credential.</li>
+</ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Visibility before accountability:</b> tagging and showback first; teams fixed waste quickly once they could see their own line items.</li>
+<li><b>Rightsize before committing:</b> Savings Plans bought after rightsizing, so commitments covered real baseline load, not inflated capacity.</li>
+<li><b>Reliability guardrail:</b> no saving that spends error budget — redundancy protecting SLOs stayed.</li>
+<li><b>Lesson:</b> one-off cleanups regrow. Budgets, spend anomaly alerts and cost-in-the-PR kept the 20% saving from evaporating.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Explain Inform–Optimise–Operate with one concrete example from each stage.</li>
+<li>Describe the biggest waste found (idle/oversized resources, forgotten environments) and how guardrails prevent recurrence.</li>
+<li>Show the reliability side: cost down 20%, SLOs and uptime unchanged.</li>
 </ul>
 <h4>Skills this demonstrates</h4>
 <p>FinOps practice (Inform → Optimize → Operate), cloud cost allocation, rightsizing, commitment planning, and balancing cost against reliability.</p>
@@ -1857,96 +1936,228 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 <li>Traffic spikes buffered by the platform rather than crashing consumers.</li>
 <li>Safer change: message contracts catch breaking changes before production does.</li>
 </ul>
+<h4>Key decisions &amp; lessons</h4>
+<ul>
+<li><b>Events as contracts:</b> agreed message formats with Avro schemas and a schema registry, so producers and consumers evolve without breaking each other silently.</li>
+<li><b>Design for duplicates and delays:</b> consumers made idempotent (processing the same event twice is safe), because at-least-once delivery is the realistic guarantee.</li>
+<li><b>Buffer spikes, do not cascade:</b> Kafka topics absorb bursts so a slow consumer degrades gracefully instead of stalling producers.</li>
+<li><b>Lesson:</b> decoupling moves complexity, it does not delete it — ordering, replay and dead-letter handling must be designed, monitored and rehearsed.</li>
+</ul>
+<h4>Interview talking points</h4>
+<ul>
+<li>Explain producer/topic/consumer and partitioning in plain words, with one real flow.</li>
+<li>Describe schema evolution: how a field change rolls out without breaking consumers.</li>
+<li>Cover failure handling: consumer lag alerts, dead-letter topics, replay after a bug fix.</li>
+</ul>
 <h4>Skills this demonstrates</h4>
 <p>Event-driven architecture, Kafka design, schema governance, resilient integration patterns, and AWS messaging services.</p>
 <h4>Learn more / try it</h4>
 <p>See the live GitHub repo <b>kafka-event-driven-architecture</b> (GitHub repo link below) — schema evolution, idempotent consumers and dead-letter handling in a runnable local stack.</p></div></details>
 <div class="card-actions"><a class="btn alt sm" href="https://github.com/prashanth-konakala/kafka-event-driven-architecture" target="_blank" rel="noopener"><i data-lucide="external-link" class="ic sm" aria-hidden="true"></i> Live GitHub repo</a></div></article></div></section>
 
-<section><div class="sec-head"><span class="tile"><i data-lucide="book-open" class="ic" aria-hidden="true"></i></span><div><div class="kicker">08 · Blog</div><h2 id="blog">Blog</h2><p class="subtitle">Writing &amp; learnings: starter article outlines ready to draft — Terraform + ECS, SRE, Spinnaker, AIOps, FinOps, Kubernetes and the FDAIE journey. Cross-post to LinkedIn as each ships.</p></div></div><div class="filter"><button class="active" data-filter="all">All</button><button data-filter="AIOps">AIOps</button><button data-filter="Career · FDAIE">Career · FDAIE</button><button data-filter="FinOps">FinOps</button><button data-filter="Kubernetes">Kubernetes</button><button data-filter="Release Engineering">Release Engineering</button><button data-filter="SRE">SRE</button><button data-filter="Terraform · ECS">Terraform · ECS</button></div><div class="grid"><article class="card item" data-cat="Terraform · ECS">
-<div class="card-top"><i data-lucide="layers" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Terraform · ECS</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
+<section><div class="sec-head"><span class="tile"><i data-lucide="book-open" class="ic" aria-hidden="true"></i></span><div><div class="kicker">08 · Blog</div><h2 id="blog">Blog</h2><p class="subtitle">Writing &amp; learnings: practical article summaries with key takeaways, checklists, common mistakes and interview-ready explanations — Terraform + ECS, SRE, Spinnaker, AIOps, FinOps, Kubernetes and the FDAIE journey.</p></div></div><div class="filter"><button class="active" data-filter="all">All</button><button data-filter="AIOps">AIOps</button><button data-filter="Career · FDAIE">Career · FDAIE</button><button data-filter="FinOps">FinOps</button><button data-filter="Kubernetes">Kubernetes</button><button data-filter="Release Engineering">Release Engineering</button><button data-filter="SRE">SRE</button><button data-filter="Terraform · ECS">Terraform · ECS</button></div><div class="grid"><article class="card item" data-cat="Terraform · ECS">
+<div class="card-top"><i data-lucide="layers" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Terraform · ECS</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
 <h3>Terraform + ECS in Production: Fargate vs EC2, Blue-Green &amp; Cost</h3><p>Designing an ECS platform with Terraform — capacity choices, ALB/ECR wiring, task definitions, blue-green releases, autoscaling, observability and FinOps.</p><div class="chips small"><span class="chip"><i data-lucide="layers" class="ic sm" aria-hidden="true"></i> Terraform</span><span class="chip"><i data-lucide="container" class="ic sm" aria-hidden="true"></i> ECS Fargate</span><span class="chip"><i data-lucide="container" class="ic sm" aria-hidden="true"></i> ECS on EC2</span><span class="chip"><i data-lucide="network" class="ic sm" aria-hidden="true"></i> ALB</span><span class="chip"><i data-lucide="package" class="ic sm" aria-hidden="true"></i> ECR</span><span class="chip"><i data-lucide="coins" class="ic sm" aria-hidden="true"></i> FinOps</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> ECS is AWS's container runner. Terraform describes the platform in code so it can be rebuilt identically. The real production questions are not "does it run?" but "who patches the hosts, how do updates roll out safely, and what does each service cost?" This article answers those three.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>Fargate vs ECS on EC2 is an operations choice, not a quality choice.</b> Fargate: AWS runs the servers, you pay per task, almost no host patching — best default for most services. ECS on EC2: you manage virtual servers, get more control (special instance types, placement, cost at steady high utilisation) and more patching work.</li>
+<li><b>Blue-green turns a release into a traffic switch.</b> New version starts beside the old, health checks and real signals (errors, latency in Dynatrace/Splunk/Datadog) judge it, then the load balancer moves traffic. Rollback is switching back, not rebuilding under pressure.</li>
+<li><b>Cost is a design input.</b> Task CPU/memory sizing, autoscaling limits and image cleanup decide the bill more than the choice of Fargate or EC2 does.</li>
+</ul>
+<h4>Practical checklist</h4>
 <ol>
-<li>Fargate vs ECS on EC2 — honest trade-offs (ops burden, cost, control)</li>
-<li>Terraform module layout: network, cluster, service, task definition</li>
-<li>ALB routing, health checks and ECR image lifecycle</li>
-<li>Blue-green deploys with automated rollback on Splunk/Dynatrace signals</li>
-<li>Service autoscaling: target tracking vs step scaling</li>
-<li>Observability: golden signals per service, log/trace correlation</li>
-<li>FinOps: right-sizing tasks, Fargate Spot, cost per service</li>
-</ol></div></details>
-<div class="card-actions"></div></article><article class="card item" data-cat="SRE">
-<div class="card-top"><i data-lucide="coins" class="ic tile-ic" aria-hidden="true"></i><span class="cat">SRE</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
-<h3>Error Budgets in Practice: What 99.99% Really Costs</h3><p>A practitioner&#x27;s guide to SLIs, SLOs and error-budget policy, drawn from running multi-region AWS services.</p><div class="chips small"><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> SLO</span><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> Error Budget</span><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> SRE</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
-<ol>
-<li>Why 100% is the wrong target</li>
-<li>Picking SLIs users actually feel (availability, latency, freshness)</li>
-<li>The maths: 99.99% = ~4m19s downtime per 30 days</li>
-<li>Error-budget policy: what changes when budget burns</li>
-<li>Canary + blue-green releases as budget protection</li>
-<li>Lessons from production</li>
-</ol></div></details>
-<div class="card-actions"></div></article><article class="card item" data-cat="Release Engineering">
-<div class="card-top"><i data-lucide="rocket" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Release Engineering</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
-<h3>Blue-Green with Spinnaker: A Field Guide</h3><p>How metric-gated blue-green pipelines cut our deployment time in half and rollbacks by a quarter.</p><div class="chips small"><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Spinnaker</span><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Blue-Green</span><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Canary</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
-<ol>
-<li>Blue-green vs canary vs rolling — choosing honestly</li>
-<li>Pipeline anatomy: bake, deploy, verify, promote</li>
-<li>Automated canary analysis with real signals (Splunk/Dynatrace)</li>
-<li>Rollback as a first-class, rehearsed path</li>
-<li>Numbers: 50% faster deployments, 25% fewer rollbacks</li>
-</ol></div></details>
-<div class="card-actions"></div></article><article class="card item" data-cat="AIOps">
-<div class="card-top"><i data-lucide="sparkles" class="ic tile-ic" aria-hidden="true"></i><span class="cat">AIOps</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
-<h3>AIOps Without the Hype: Anomaly Detection That Earns Trust</h3><p>Event correlation, predictive alerting and automated remediation — what actually reduced MTTR by 30%.</p><div class="chips small"><span class="chip"><i data-lucide="sparkles" class="ic sm" aria-hidden="true"></i> AIOps</span><span class="chip"><i data-lucide="activity" class="ic sm" aria-hidden="true"></i> Dynatrace</span><span class="chip"><i data-lucide="search" class="ic sm" aria-hidden="true"></i> Splunk</span><span class="chip"><i data-lucide="radar" class="ic sm" aria-hidden="true"></i> Datadog</span><span class="chip"><i data-lucide="eye" class="ic sm" aria-hidden="true"></i> Apica</span><span class="chip"><i data-lucide="activity" class="ic sm" aria-hidden="true"></i> OpenTelemetry</span><span class="chip"><i data-lucide="radar" class="ic sm" aria-hidden="true"></i> Anomaly Detection</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
-<ol>
-<li>The alert-noise problem</li>
-<li>Baselining and anomaly detection in Dynatrace/Splunk/Datadog, with Apica synthetics</li>
+<li>Split Terraform into modules with clear jobs: network (VPC, subnets), cluster, service, task definition. One module, one responsibility, reviewed like software.</li>
+<li>Store Terraform state remotely with locking, so two engineers never apply changes over each other.</li>
+<li>Give every task a least-privilege IAM role — the app can touch only what it must.</li>
+<li>Set ALB health checks that test the app, not just the port: a shallow check passes while the service is broken inside.</li>
+<li>Autoscale on a signal users feel (request count per target, latency) with sensible min/max limits, not CPU alone.</li>
+<li>Add ECR lifecycle rules so old images expire instead of quietly growing storage cost.</li>
+<li>Tag every resource by service and owner from day one — you cannot optimise a bill you cannot split.</li>
 </ol>
-<p>2b. Now: OpenTelemetry instrumentation feeding the same views (current work, lessons so far)</p>
+<h4>Common mistakes</h4>
+<ul>
+<li>Copy-pasting console settings into Terraform instead of designing modules — you get code, but still one-off snowflakes.</li>
+<li>Oversizing tasks "to be safe", then paying for idle CPU on every copy, every hour.</li>
+<li>Blue-green without automated checks: a human eyeballing a dashboard at release time is not a gate.</li>
+<li>No rollback rehearsal. The first time you test rollback should not be during an incident.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"I build container platforms on ECS with Terraform modules for network, cluster and services. Fargate is my default because it removes host patching; I use ECS on EC2 where control or steady-state cost justifies it. Releases are blue-green through Spinnaker, judged by health checks plus error and latency signals, so rollback is a traffic switch. That combination is behind 50% faster deployments and 25% fewer rollbacks in my work."</p></div></details>
+<div class="card-actions"></div></article><article class="card item" data-cat="SRE">
+<div class="card-top"><i data-lucide="coins" class="ic tile-ic" aria-hidden="true"></i><span class="cat">SRE</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
+<h3>Error Budgets in Practice: What 99.99% Really Costs</h3><p>A practitioner&#x27;s guide to SLIs, SLOs and error-budget policy, drawn from running multi-region AWS services.</p><div class="chips small"><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> SLO</span><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> Error Budget</span><span class="chip"><i data-lucide="shield-check" class="ic sm" aria-hidden="true"></i> SRE</span></div>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> an SLO is a promise about reliability, for example "99.99% of requests succeed". The error budget is the small amount of failure that promise allows. It turns arguments about speed versus stability into arithmetic both sides agreed in advance.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>100% is the wrong target.</b> Users cannot tell 99.99% from 100% on most services, but chasing the last fraction costs enormous engineering time and slows every change.</li>
+<li><b>The maths is sobering:</b> 99.99% over 30 days allows about 4 minutes 19 seconds of downtime. 99.9% allows about 43 minutes. One extra "9" is roughly ten times less room for error — and roughly ten times the cost to defend.</li>
+<li><b>Pick SLIs users feel:</b> successful requests, latency (for example, share of requests under a threshold), and freshness for data. CPU usage is a cause, not a user experience.</li>
+<li><b>The budget needs a policy, not just a dashboard:</b> agree beforehand what happens when it burns fast — slower releases, smaller changes, reliability work first.</li>
+</ul>
+<h4>Practical checklist</h4>
 <ol>
-<li>Event correlation across microservices</li>
-<li>Automated remediation with guardrails and audit trails</li>
-<li>Measuring MTTR honestly</li>
-<li>Where AIOps meets Forward Deployed AI Engineering</li>
-</ol></div></details>
+<li>Write the SLI in user language: "checkout requests that succeed within 2 seconds", not "server uptime".</li>
+<li>Measure it where users are: load balancer / API edge and synthetic checks (for example Apica), not only inside the app.</li>
+<li>Set the SLO from user need and current performance — ambitious but reachable, then tighten gradually.</li>
+<li>Alert on burn rate (how fast the budget is being spent), not on every single error. Fast burn pages a human; slow burn creates a ticket.</li>
+<li>Protect the budget at release time with canary/blue-green deploys and automatic rollback on error/latency signals.</li>
+<li>Review budget spend after every incident: was it a release, a dependency, capacity, or a bad SLI?</li>
+</ol>
+<h4>Common mistakes</h4>
+<ul>
+<li>Copying another company's 99.99% without checking what your users need or what your architecture can hold.</li>
+<li>Measuring uptime of servers while users still see errors — green dashboards, unhappy customers.</li>
+<li>Having an error budget nobody acts on. If burning it changes nothing, it is decoration.</li>
+<li>Spending the whole budget on one risky big-bang release instead of many small, reversible ones.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"I define SLIs from the user's side — success rate and latency at the edge — and set SLOs like 99.99% where the business needs it. The error budget then governs release speed: healthy budget means ship normally with blue-green safety; fast burn means smaller changes and reliability work first. That is how multi-region AWS work I have done holds 99.99% uptime without freezing delivery."</p></div></details>
+<div class="card-actions"></div></article><article class="card item" data-cat="Release Engineering">
+<div class="card-top"><i data-lucide="rocket" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Release Engineering</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
+<h3>Blue-Green with Spinnaker: A Field Guide</h3><p>How metric-gated blue-green pipelines cut our deployment time in half and rollbacks by a quarter.</p><div class="chips small"><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Spinnaker</span><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Blue-Green</span><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> Canary</span></div>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> blue-green keeps the current version (blue) serving users while the new version (green) starts beside it. Green is verified, traffic switches, blue stays warm for instant rollback. Spinnaker is the release orchestrator that makes those steps a repeatable pipeline instead of a heroic manual effort.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>Choose the strategy honestly.</b> Blue-green: fastest rollback, needs double capacity briefly — ideal for important services. Canary: small traffic slice first, slower but catches real-user issues early. Rolling: simplest, but old and new versions mix, so rollback is slower and messier.</li>
+<li><b>Pipeline anatomy:</b> bake the image once, deploy green, verify with health checks and canary analysis, promote traffic, then scale blue down. The tested artifact is the released artifact — no rebuild between test and production.</li>
+<li><b>Machines judge data, humans judge exceptions.</b> Automated canary analysis compares green against blue on errors, latency and saturation from Splunk/Dynatrace/Datadog; a human is paged only when signals disagree.</li>
+<li><b>Results from my work:</b> 50% faster deployments and 25% fewer rollback incidents once releases became metric-gated instead of manual.</li>
+</ul>
+<h4>Practical checklist</h4>
+<ol>
+<li>Make the app version-tolerant: database changes must work with both blue and green during the switch (expand first, contract later).</li>
+<li>Health-check green deeply before any user traffic: dependencies, config, and a synthetic transaction, not just "process is up".</li>
+<li>Define promote/rollback thresholds in advance — error rate, p95 latency, saturation — with a minimum bake time.</li>
+<li>Keep blue running until green has survived real traffic, then retire it deliberately.</li>
+<li>Rehearse rollback like a fire drill; measure how long the switch back actually takes.</li>
+<li>Record every release decision and signal in the pipeline so audits and post-incident reviews have evidence, not memories.</li>
+</ol>
+<h4>Common mistakes</h4>
+<ul>
+<li>Blue-green with a database migration only green understands — rollback then breaks blue.</li>
+<li>Promoting on a timer instead of signals: "waited 10 minutes" is not verification.</li>
+<li>Forgetting connection draining, so the switch drops in-flight requests.</li>
+<li>Treating rollback as failure. A fast, boring rollback is the system working as designed.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"I run blue-green and canary releases through Spinnaker: Jenkins/Jules builds and tests, the image lands in ECR, Spinnaker deploys green to ECS/EKS, and automated analysis on Splunk and Dynatrace signals decides promotion or rollback. Because rollback is a traffic switch, releases got 50% faster with 25% fewer rollback incidents."</p></div></details>
+<div class="card-actions"></div></article><article class="card item" data-cat="AIOps">
+<div class="card-top"><i data-lucide="sparkles" class="ic tile-ic" aria-hidden="true"></i><span class="cat">AIOps</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
+<h3>AIOps Without the Hype: Anomaly Detection That Earns Trust</h3><p>Event correlation, predictive alerting and automated remediation — what actually reduced MTTR by 30%.</p><div class="chips small"><span class="chip"><i data-lucide="sparkles" class="ic sm" aria-hidden="true"></i> AIOps</span><span class="chip"><i data-lucide="activity" class="ic sm" aria-hidden="true"></i> Dynatrace</span><span class="chip"><i data-lucide="search" class="ic sm" aria-hidden="true"></i> Splunk</span><span class="chip"><i data-lucide="radar" class="ic sm" aria-hidden="true"></i> Datadog</span><span class="chip"><i data-lucide="eye" class="ic sm" aria-hidden="true"></i> Apica</span><span class="chip"><i data-lucide="activity" class="ic sm" aria-hidden="true"></i> OpenTelemetry</span><span class="chip"><i data-lucide="radar" class="ic sm" aria-hidden="true"></i> Anomaly Detection</span></div>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> AIOps is not magic and it is not a replacement for good monitoring. Done well, it does three useful things: learns what "normal" looks like, correlates related alarms into one incident, and automates the first safe response. Trust comes from guardrails and honest measurement, not from the word "AI".</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>Alert noise is the real enemy.</b> When everything pages, nothing matters. Baselining in Dynatrace, Splunk and Datadog — learning daily/weekly patterns — lets you alert on "unusual for this service at this time", not on a fixed threshold that fires every peak.</li>
+<li><b>Correlation beats volume.</b> Fifty alarms from one failing dependency should arrive as one incident with a probable cause, not fifty pages. Event correlation across services is where MTTR actually drops.</li>
+<li><b>Synthetic checks tell the user story.</b> Apica-style synthetic transactions prove whether users can complete key journeys even when internal metrics look calm.</li>
+<li><b>OpenTelemetry is the direction I am now working in:</b> vendor-neutral instrumentation so traces, metrics and logs are collected once and can feed Dynatrace, Splunk or Datadog views without re-instrumenting for each tool.</li>
+</ul>
+<h4>Practical checklist</h4>
+<ol>
+<li>Fix the basics first: golden signals per service (latency, traffic, errors, saturation) with owners and runbooks. AIOps on bad data automates confusion.</li>
+<li>Baseline before you alert: let anomaly detection learn at least a full business cycle, including peaks and quiet periods.</li>
+<li>Tune with feedback: every alert gets marked useful or noise, and thresholds/baselines are adjusted monthly.</li>
+<li>Automate remediation only for known, safe, reversible actions (restart a stuck task, scale a service, clear a known bad state) — with audit trails and a human override.</li>
+<li>Measure honestly: MTTR, alert precision (useful alerts ÷ total alerts), and incidents detected before users reported them. In my work this approach contributed to 30% lower MTTR.</li>
+</ol>
+<h4>Common mistakes</h4>
+<ul>
+<li>Buying an AIOps tool to compensate for missing dashboards, logs and ownership.</li>
+<li>Letting automated remediation act without guardrails, limits or an audit trail.</li>
+<li>Reporting "alerts reduced" while real incidents are also being suppressed.</li>
+<li>Treating anomaly scores as truth. An anomaly is a question — "why is this different?" — not a diagnosis.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"My AIOps work sits on Dynatrace, Splunk and Datadog with Apica synthetics: baselined anomaly detection instead of static thresholds, event correlation so one failure becomes one incident, and guarded automated remediation for known safe actions. I am now extending instrumentation with OpenTelemetry. The measure that matters is MTTR, which dropped 30%, and alert precision, so engineers trust the page."</p></div></details>
 <div class="card-actions"></div></article><article class="card item" data-cat="FinOps">
-<div class="card-top"><i data-lucide="coins" class="ic tile-ic" aria-hidden="true"></i><span class="cat">FinOps</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
+<div class="card-top"><i data-lucide="coins" class="ic tile-ic" aria-hidden="true"></i><span class="cat">FinOps</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
 <h3>FinOps for Engineers: Cutting Cloud Cost 20% Without Cutting Reliability</h3><p>Tagging, rightsizing, commitments and unit economics — FinOps Practitioner lessons for DevOps/SRE teams.</p><div class="chips small"><span class="chip"><i data-lucide="coins" class="ic sm" aria-hidden="true"></i> FinOps</span><span class="chip"><i data-lucide="cloud" class="ic sm" aria-hidden="true"></i> AWS</span><span class="chip"><i data-lucide="coins" class="ic sm" aria-hidden="true"></i> Cost Optimization</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> FinOps is engineering discipline applied to the cloud bill: make cost visible, remove waste, buy capacity smartly, and keep reliability intact. In my work this delivered 20% lower cloud costs — by removing waste, not by removing safety.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>Inform:</b> you cannot fix what you cannot attribute. Tagging by service, team and environment, plus showback reports, turns one scary bill into owned line items.</li>
+<li><b>Optimise:</b> rightsizing ECS/EKS tasks and instances, deleting idle resources, storage lifecycle rules, and autoscaling that actually scales down are usually the biggest, safest wins.</li>
+<li><b>Rate optimisation:</b> Savings Plans / Reserved Instances for steady baseline load, on-demand or Spot-style capacity for variable load. Commit only to what you are sure you will use.</li>
+<li><b>Operate:</b> budgets, anomaly alerts on spend, and cost estimates in the pull request — so cost is reviewed before it is incurred, not explained after.</li>
+<li><b>Reliability guardrail:</b> never save money by spending error budget. Cutting redundancy that protects an SLO is not a saving; it is a loan taken against the next incident.</li>
+</ul>
+<h4>Practical checklist</h4>
 <ol>
-<li>Inform: allocation, tagging, showback</li>
-<li>Optimize: rightsizing EKS/ECS, idle cleanup, storage lifecycle</li>
-<li>Rate optimization: Savings Plans vs Reserved Instances</li>
-<li>Operate: budgets, anomaly alerts, cost in the PR</li>
-<li>Reliability guardrails: never save money by spending error budget</li>
-</ol></div></details>
+<li>Enforce tags in Terraform/policy so new resources are attributable from birth.</li>
+<li>Review the top 10 cost drivers weekly; waste hides in the biggest lines, not the small ones.</li>
+<li>Rightsize from real utilisation data (Dynatrace/Datadog), with headroom for peaks proven by load/capacity tests.</li>
+<li>Schedule non-production environments off outside working hours; forgotten test systems are pure waste.</li>
+<li>Set spend anomaly alerts per service so a runaway job is caught in hours, not at month-end.</li>
+<li>Report savings with the reliability effect beside them: cost down, SLO unchanged — or it does not count.</li>
+</ol>
+<h4>Common mistakes</h4>
+<ul>
+<li>Buying commitments before rightsizing — you lock in payment for capacity you did not need.</li>
+<li>Cutting monitoring, backups or multi-region redundancy to hit a savings target.</li>
+<li>One-off cleanup with no guardrails: waste grows back within a quarter.</li>
+<li>Blaming teams for a bill nobody showed them. Visibility first, accountability second.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"As a FinOps Practitioner I run the Inform–Optimise–Operate loop: tagging and showback for visibility, rightsizing and idle cleanup on ECS/EKS, Savings Plans for steady load, and budgets with anomaly alerts. The guardrail is reliability — savings never come from spending error budget. That delivered 20% lower cloud costs with SLOs intact."</p></div></details>
 <div class="card-actions"></div></article><article class="card item" data-cat="Kubernetes">
-<div class="card-top"><i data-lucide="boxes" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Kubernetes</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
+<div class="card-top"><i data-lucide="boxes" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Kubernetes</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
 <h3>Terraform + EKS: Modules I&#x27;d Reuse on Every Platform Team</h3><p>Reusable Terraform module patterns for EKS/ECS platforms — networking, node groups, add-ons and policy.</p><div class="chips small"><span class="chip"><i data-lucide="boxes" class="ic sm" aria-hidden="true"></i> Kubernetes</span><span class="chip"><i data-lucide="boxes" class="ic sm" aria-hidden="true"></i> EKS</span><span class="chip"><i data-lucide="layers" class="ic sm" aria-hidden="true"></i> Terraform</span><span class="chip"><i data-lucide="terminal" class="ic sm" aria-hidden="true"></i> CKAD</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> EKS is AWS's managed Kubernetes. The cluster itself is the easy part; the platform around it — networking, add-ons, observability agents, upgrades — is where teams either build once and reuse, or hand-craft snowflakes forever. These are the module boundaries I would reuse.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>Separate module boundaries by change speed:</b> network (VPC, subnets) changes rarely; cluster changes occasionally; add-ons change often; workloads change daily. Mixing them in one module means every app change risks the network.</li>
+<li><b>Remote state with locking, per environment,</b> so dev/test/production are isolated and two engineers never apply over each other.</li>
+<li><b>Add-ons as code:</b> networking (CNI), storage (CSI), ingress/load-balancer integration and observability agents (Dynatrace/Datadog, log forwarding to Splunk, OpenTelemetry collection) versioned and reviewed like everything else.</li>
+<li><b>Guardrails in the pipeline:</b> tag enforcement, least-privilege IAM roles per workload, and policy checks on Terraform plans before apply.</li>
+<li><b>Upgrades are a routine, not an event:</b> small, frequent, tested in lower environments first, with node rotation planned instead of feared.</li>
+</ul>
+<h4>Practical checklist</h4>
 <ol>
-<li>Module boundaries: network / cluster / add-ons / workloads</li>
-<li>Remote state, locking and environment strategy</li>
-<li>EKS add-ons as code (CNI, CSI, ingress, observability agents)</li>
-<li>Policy and guardrails (OPA/Kyverno, tag enforcement)</li>
-<li>Upgrade strategy without downtime drama</li>
-</ol></div></details>
+<li>Design subnets for growth: EKS consumes IP addresses fast; undersized subnets are painful to fix later.</li>
+<li>Give each workload its own IAM role (IRSA-style) — never one broad node role for every pod.</li>
+<li>Set resource requests/limits and autoscaling from load-test evidence, not guesses.</li>
+<li>Blue-green/canary releases through Spinnaker with signal-based promotion, same as ECS — one release discipline across platforms.</li>
+<li>Dashboard golden signals per namespace/service from day one; a cluster without per-service visibility is a black box.</li>
+<li>Document the golden path: how a new service gets namespace, ingress, secrets, dashboards and alerts in one reviewed change.</li>
+</ol>
+<h4>Common mistakes</h4>
+<ul>
+<li>One giant Terraform module for everything, so plans are huge and reviews are rubber stamps.</li>
+<li>Treating EKS as "just Kubernetes" and forgetting AWS networking, IAM and load-balancer integration.</li>
+<li>No upgrade cadence until versions fall out of support and the upgrade becomes a project.</li>
+<li>Letting every team invent its own ingress, logging and alerting patterns.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"On EKS I structure Terraform by change speed — network, cluster, add-ons, workloads — with remote state and locking per environment. Add-ons like CNI, CSI, ingress and observability agents are code, workloads get least-privilege IAM roles, and releases follow the same Spinnaker blue-green discipline as ECS. The goal is a golden path: a new service gets networking, security, dashboards and alerts in one reviewed change."</p></div></details>
 <div class="card-actions"></div></article><article class="card item" data-cat="Career · FDAIE">
-<div class="card-top"><i data-lucide="graduation-cap" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Career · FDAIE</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Outline — to write</span></div>
+<div class="card-top"><i data-lucide="graduation-cap" class="ic tile-ic" aria-hidden="true"></i><span class="cat">Career · FDAIE</span><span class="pill plan"><i data-lucide="badge-check" class="ic sm" aria-hidden="true"></i> Article summary</span></div>
 <h3>From SRE to Forward Deployed AI Engineer: My FDAIE Journey</h3><p>Why an SRE is joining IITM Pravartak&#x27;s Forward Deployed AI Engineering cohort — and how reliability skills transfer to AI systems.</p><div class="chips small"><span class="chip"><i data-lucide="graduation-cap" class="ic sm" aria-hidden="true"></i> FDAIE</span><span class="chip"><i data-lucide="rocket" class="ic sm" aria-hidden="true"></i> FDE</span><span class="chip"><i data-lucide="terminal" class="ic sm" aria-hidden="true"></i> AI Engineering</span><span class="chip"><i data-lucide="briefcase" class="ic sm" aria-hidden="true"></i> Career</span></div>
-<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read outline</summary><div class="rich"><p>Outline:</p>
+<details class="expand"><summary><i data-lucide="chevron-down" class="ic sm" aria-hidden="true"></i> Read article</summary><div class="rich"><p><b>The short version:</b> a Forward Deployed Engineer (FDE) works embedded with a customer or business team, turning ambiguous problems into working systems in production. I am in the IITM Pravartak FDAIE cohort (Forward Deployed AI Engineering, via Futurense) to add applied AI to a DevOps/SRE base — targeting a next-level FDE / Senior SRE / Platform / AIOps role by end of 2027.</p>
+<h4>Key takeaways</h4>
+<ul>
+<li><b>SRE skills transfer directly to AI systems.</b> An AI feature in production needs the same things as any service: SLOs, observability, incident response, safe rollouts and cost control — plus evaluation of output quality.</li>
+<li><b>AIOps is the bridge discipline.</b> Anomaly detection, event correlation and guarded automation in Dynatrace/Splunk/Datadog are already "AI in operations"; FDAIE extends that to building AI features with users, not only for operations.</li>
+<li><b>Problem articulation comes before technology.</b> The cohort starts with turning a vague business pain into a measurable problem statement — the same discipline as defining an SLI before building a dashboard.</li>
+<li><b>Deployment is where AI projects succeed or fail.</b> Models that never reach production, or reach it without monitoring and rollback, create risk instead of value. That production gap is exactly an SRE's home ground.</li>
+</ul>
+<h4>Practical checklist — how I am approaching it</h4>
 <ol>
-<li>What Forward Deployed Engineering actually is</li>
-<li>SRE superpowers for AI: observability, evals, incident response for models</li>
-<li>AIOps as the bridge discipline</li>
-<li>What I&#x27;m learning in the FDAIE cohort (update as modules complete)</li>
-<li>Target: next-level FDE / Senior SRE / Platform / AIOps roles</li>
-</ol></div></details>
+<li>Map every cohort topic to a production use: evaluation → release gates; observability → model behaviour dashboards; incident response → bad-output playbooks.</li>
+<li>Build small, deployable projects rather than only studying theory — each with monitoring, cost tracking and a rollback path.</li>
+<li>Keep a study/project tracker and review progress weekly, so learning compounds instead of drifting.</li>
+<li>Write up learnings publicly (this blog) — teaching is the fastest way to find gaps in understanding.</li>
+<li>Stay honest about scope: current strengths are deployment, reliability and observability; applied ML depth is what I am actively building.</li>
+</ol>
+<h4>Common mistakes to avoid</h4>
+<ul>
+<li>Chasing model novelty while ignoring data quality, evaluation and production monitoring.</li>
+<li>Demo-first thinking: a notebook that impresses once is not a system users can rely on.</li>
+<li>No guardrails on automated actions — AI features need audit trails and human override, same as automated remediation.</li>
+<li>Treating the FDE role as pure coding; it is problem discovery, stakeholder trust and production ownership.</li>
+</ul>
+<h4>Interview-ready explanation</h4>
+<p>"I bring 7+ years of DevOps/SRE — AWS platforms at 99.99% uptime, blue-green releases, observability and AIOps — and I am adding applied AI through the IITM Pravartak FDAIE cohort. My edge as a Forward Deployed Engineer is production: I can take an AI idea from problem articulation to a monitored, cost-aware, safely rolled-out system, and keep it reliable after launch."</p></div></details>
 <div class="card-actions"></div></article></div></section>
 
 <section><div class="sec-head"><span class="tile"><i data-lucide="book-open" class="ic" aria-hidden="true"></i></span><div><div class="kicker">09 · Resources</div><h2 id="resources">Resources</h2><p class="subtitle">Foundational reading: the SRE and FinOps canon behind the practice — foundational reading, curated with sources. Add your own finds here.</p></div></div><div class="grid"><article class="card item" data-cat="SRE Canon">
