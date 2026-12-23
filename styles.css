@@ -215,3 +215,10 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .devops-section .card{display:flex;flex-direction:column;padding:20px;border-radius:14px}
 .devops-section .card h3{font-size:18px;line-height:1.375;color:var(--text)}
 .devops-section .card ul{flex:1}
+
+.about-section .grid,.skills-section .grid{margin-top:20px;gap:16px}
+@media(min-width:640px){.about-section .grid,.skills-section .grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.about-section .grid,.skills-section .grid{grid-template-columns:repeat(3,1fr)}}
+.about-section .card,.skills-section .card{padding:20px;border-radius:14px}
+.experience-section .stack{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.experience-section .card.exp{padding:20px;border-radius:14px}
