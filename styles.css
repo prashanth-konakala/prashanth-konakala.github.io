@@ -184,3 +184,7 @@ p,li,h1,h2,h3,.chip,.cat,.pill{overflow-wrap:break-word}
 .exp ul{margin-top:12px;padding-left:20px;font-size:14px;line-height:1.625;color:var(--dim)}
 .exp li{margin-bottom:6px}
 @media(min-width:768px){.exp{display:flex;gap:32px}.exp-left{flex:0 0 256px;width:256px}.exp ul{flex:1;margin-top:0}}
+
+.exp>.exp-left{display:flex!important;grid-template-columns:none!important}
+.exp-left>.tile{flex:0 0 36px}
+.exp-left>div{flex:0 1 auto;min-width:0;display:block}
